@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tree Hierarchy Challenge - Graph Validation, Cycle Detection and Interactive Tree Component Visualizer.">
+  <title>Tree Hierarchy Challenge</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #020617 0%, #032b35 50%, #010409 100%);
+      --card-bg: rgba(7, 18, 25, 0.75);
+      --card-border: rgba(45, 212, 191, 0.12);
+      --accent-primary: #06b6d4; /* Electric Cyan */
+      --accent-primary-glow: rgba(6, 182, 212, 0.3);
+      --accent-teal: #10b981; /* Emerald Green */
+      --accent-teal-glow: rgba(16, 185, 129, 0.2);
+      --accent-rose: #f43f5e; /* Coral Pink */
+      --accent-amber: #f59e0b; /* Ochre Amber */
+      --text-main: #e2f1f5; /* Ice-tint white */
+      --text-muted: #84a2ac; /* Cool marine gray */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1.5rem;
+      overflow-x: hidden;
+    }
+
+    /* Container */
+    .app-container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #06b6d4 0%, #2dd4bf 50%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.025em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Identity Banner */
+    .identity-banner {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      padding: 0.75rem 1.5rem;
+      border-radius: 9999px;
+      backdrop-filter: blur(10px);
+      align-self: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .identity-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .identity-item strong {
+      color: var(--accent-primary);
+    }
+
+    /* Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 900px) {
+      .main-grid {
+        grid-template-columns: 420px 1fr;
+      }
+    }
+
+    /* Card Styling */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-main);
+    }
+
+    /* Form Styles */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    textarea {
+      width: 100%;
+      height: 180px;
+      background: rgba(10, 10, 12, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 0.875rem;
+      color: var(--text-main);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9rem;
+      resize: none;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-primary);
+      background: rgba(10, 10, 12, 0.85);
+      box-shadow: 0 0 0 4px var(--accent-primary-glow);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 10px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+    }
+
+    .btn-primary {
+      flex: 2;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, #6366f1 100%);
+      color: white;
+      border: none;
+      padding: 0.875rem;
+      box-shadow: 0 4px 12px var(--accent-primary-glow);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--accent-primary-glow);
+      filter: brightness(1.1);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.875rem;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Stat Cards Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .stat-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-card.accent-trees .stat-value { color: var(--accent-teal); }
+    .stat-card.accent-cycles .stat-value { color: var(--accent-rose); }
+    .stat-card.accent-largest .stat-value { color: var(--accent-primary); }
+
+    /* Results layout */
+    .results-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .results-container.hidden {
+      display: none;
+    }
+
+    /* Badges section */
+    .badges-section {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 600px) {
+      .badges-section {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .badge-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1rem;
+      min-height: 80px;
+    }
+
+    .badge-box h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .badge.red {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.25);
+      color: #f87171;
+    }
+
+    .badge.yellow {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.25);
+      color: #fbbf24;
+    }
+
+    .no-entries-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Hierarchy visual representation */
+    .hierarchies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .hierarchy-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hierarchy-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 100%;
+    }
+
+    .hierarchy-card.tree-type::before {
+      background: linear-gradient(90deg, var(--accent-teal), #06b6d4);
+    }
+
+    .hierarchy-card.cycle-type::before {
+      background: linear-gradient(90deg, var(--accent-rose), #f43f5e);
+    }
+
+    .hierarchy-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hierarchy-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hierarchy-card-meta {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .hierarchy-card.tree-type .hierarchy-card-meta {
+      background: rgba(16, 185, 129, 0.1);
+      color: #34d399;
+    }
+
+    .hierarchy-card.cycle-type .hierarchy-card-meta {
+      background: rgba(239, 68, 68, 0.1);
+      color: #f87171;
+    }
+
+    /* CSS Tree visualization */
+    .tree-container {
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .tree-node {
+      margin: 6px 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .node-badge {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .parent-node {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(20, 184, 166, 0.15));
+      border-color: rgba(6, 182, 212, 0.3);
+      color: #2dd4bf;
+    }
+
+    .leaf-node {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+      border-color: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+
+    .tree-children {
+      margin-left: 18px;
+      padding-left: 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tree-children > .tree-node::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 14px;
+      width: 14px;
+      height: 100%;
+      border-left: 1.5px dashed rgba(45, 212, 191, 0.2);
+    }
+
+    .tree-children > .tree-node:last-child::before {
+      height: 14px;
+    }
+
+    .tree-children > .tree-node::after {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 14px;
+      width: 14px;
+      height: 1.5px;
+      border-top: 1.5px dashed rgba(45, 212, 191, 0.2);
+    }
+
+    /* Cycle Error display */
+    .cycle-card-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 0.5rem;
+      text-align: center;
+      color: #f87171;
+      gap: 0.5rem;
+    }
+
+    .cycle-icon {
+      font-size: 2rem;
+      animation: spin 6s linear infinite;
+    }
+
+    /* Error Alert */
+    .error-alert {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #f87171;
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .error-alert.hidden {
+      display: none;
+    }
+
+    /* Raw JSON container */
+    .raw-json-container {
+      margin-top: 1rem;
+    }
+
+    .raw-json-container.hidden {
+      display: none;
+    }
+
+    pre {
+      background: rgba(10, 10, 12, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 1rem;
+      max-height: 350px;
+      overflow-y: auto;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.8rem;
+      color: #38bdf8;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    .btn-primary.loading .spinner {
+      display: inline-block;
+    }
+
+    .btn-primary.loading .btn-text {
+      display: none;
+    }
+
+    /* Empty state */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+      gap: 1rem;
+      text-align: center;
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      opacity: 0.3;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <h1>Tree Hierarchy Visualizer</h1>
+      <p>Analyze parent-child relationships, resolve duplicates & multi-parent conditions, detect cycles, and construct component trees in real time.</p>
+    </header>
+
+    <!-- Identity Banner -->
+    <div id="user-identity" class="identity-banner">
+      <div class="identity-item">User ID: <strong id="val-user-id">---</strong></div>
+      <div class="identity-item">Email: <strong id="val-email-id">---</strong></div>
+      <div class="identity-item">Roll Number: <strong id="val-roll-no">---</strong></div>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <div class="main-grid">
+      
+      <!-- Input Sidebar -->
+      <div class="glass-card">
+        <h3 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Input Graph Configuration
+        </h3>
+        
+        <div class="input-group">
+          <label for="node-input">Enter Edges (comma-separated or JSON Array)</label>
+          <textarea id="node-input" placeholder='Example:
+A->B, A->C, B->D, hello, 1->2
+
+Or JSON:
+["A->B", "A->C", "B->D"]'></textarea>
+        </div>
+
+        <div class="actions-row">
+          <button id="load-sample-btn" class="btn-secondary" type="button">Sample Case</button>
+          <button id="submit-btn" class="btn-primary" type="button">
+            <span class="spinner"></span>
+            <span class="btn-text">Submit Graph</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Showcase -->
+      <div class="glass-card">
+        <h3 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"/><path d="M20 12v8H4v-8"/><path d="m15 16-3-3-3 3"/><path d="M12 13v7"/></svg>
+          Analysis Output
+        </h3>
+
+        <!-- Error Alert -->
+        <div id="error-message" class="error-alert hidden">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+          <span id="error-text">Failed to communicate with API. Please verify the backend is running.</span>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-state-icon">🌳</div>
+          <p>No graph has been submitted yet. Enter your edges in the sidebar and click Submit Graph to see the structural analysis.</p>
+        </div>
+
+        <!-- Results Area -->
+        <div id="results-display" class="results-container hidden">
+          
+          <!-- Summary statistics -->
+          <div class="stats-row">
+            <div class="stat-card accent-trees">
+              <span id="stat-total-trees" class="stat-value">0</span>
+              <span class="stat-label">Valid Trees</span>
+            </div>
+            <div class="stat-card accent-cycles">
+              <span id="stat-total-cycles" class="stat-value">0</span>
+              <span class="stat-label">Cyclic Groups</span>
+            </div>
+            <div class="stat-card accent-largest">
+              <span id="stat-largest-tree-root" class="stat-value">-</span>
+              <span class="stat-label">Largest Tree Root</span>
+            </div>
+          </div>
+
+          <!-- Badges for Validation and Duplicates -->
+          <div class="badges-section">
+            <!-- Invalid Entries -->
+            <div class="badge-box">
+              <h4>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
+                Invalid Entries
+              </h4>
+              <div id="invalid-badge-list" class="badge-list">
+                <!-- Badges populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Duplicate Edges -->
+            <div class="badge-box">
+              <h4>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                Duplicate Edges (Discarded)
+              </h4>
+              <div id="duplicate-badge-list" class="badge-list">
+                <!-- Badges populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Hierarchy card lists -->
+          <div>
+            <h4 class="card-title" style="margin-top: 1rem; margin-bottom: 0.75rem;">Detected Groups</h4>
+            <div id="hierarchy-results" class="hierarchies-grid">
+              <!-- Hierarchy cards populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Toggle raw JSON option -->
+          <div style="margin-top: 1.5rem; text-align: right;">
+            <button id="toggle-raw-json" class="btn-secondary" style="font-size: 0.8rem; padding: 0.5rem 1rem;" type="button">Show Raw API Response</button>
+            <div id="raw-json-container" class="raw-json-container hidden">
+              <pre><code id="raw-json-output"></code></pre>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const sampleInput = `A->B, A->C, B->D, C->E, E->F, X->Y, Y->Z, Z->X, P->Q, Q->R, G->H, G->H, G->I, hello, 1->2, A->`;
+
+    document.getElementById('load-sample-btn').addEventListener('click', () => {
+      document.getElementById('node-input').value = sampleInput;
+    });
+
+    document.getElementById('submit-btn').addEventListener('click', async () => {
+      const inputVal = document.getElementById('node-input').value;
+      const submitBtn = document.getElementById('submit-btn');
+      const emptyState = document.getElementById('empty-state');
+      const resultsDisplay = document.getElementById('results-display');
+      const errorMsg = document.getElementById('error-message');
+
+      if (!inputVal.trim()) {
+        alert('Please enter some node edges first.');
+        return;
+      }
+
+      // Prepare payload
+      let payloadData = [];
+      const trimmedVal = inputVal.trim();
+      
+      if (trimmedVal.startsWith('[') && trimmedVal.endsWith(']')) {
+        try {
+          payloadData = JSON.parse(trimmedVal);
+        } catch (e) {
+          // Parse as comma separated fallback
+          payloadData = trimmedVal.split(',').map(s => s.trim());
+        }
+      } else {
+        payloadData = trimmedVal.split(',').map(s => s.trim());
+      }
+
+      // Add loading state
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+      errorMsg.classList.add('hidden');
+
+      try {
+        const response = await fetch('/bfhl', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ data: payloadData })
+        });
+
+        if (!response.ok) {
+          throw new Error(`API responded with status code ${response.status}`);
+        }
+
+        const resData = await response.json();
+        
+        // Hide empty state & show results
+        emptyState.style.display = 'none';
+        resultsDisplay.classList.remove('hidden');
+
+        // Populate User Identity Banner
+        document.getElementById('val-user-id').textContent = resData.user_id || 'N/A';
+        document.getElementById('val-email-id').textContent = resData.email_id || 'N/A';
+        document.getElementById('val-roll-no').textContent = resData.college_roll_number || 'N/A';
+
+        // Populate Summary Stats
+        document.getElementById('stat-total-trees').textContent = resData.summary?.total_trees ?? 0;
+        document.getElementById('stat-total-cycles').textContent = resData.summary?.total_cycles ?? 0;
+        document.getElementById('stat-largest-tree-root').textContent = resData.summary?.largest_tree_root || 'None';
+
+        // Populate Badges
+        renderBadges('invalid-badge-list', resData.invalid_entries, 'red');
+        renderBadges('duplicate-badge-list', resData.duplicate_edges, 'yellow');
+
+        // Populate Hierarchies
+        renderHierarchies(resData.hierarchies);
+
+        // Populate raw JSON
+        document.getElementById('raw-json-output').textContent = JSON.stringify(resData, null, 2);
+
+      } catch (err) {
+        console.error(err);
+        errorMsg.classList.remove('hidden');
+        document.getElementById('error-text').textContent = `Request failed: ${err.message}. Ensure backend is running.`;
+      } finally {
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Helper: Render badge elements
+    function renderBadges(containerId, list, colorClass) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!list || list.length === 0) {
+        container.innerHTML = `<span class="no-entries-text">No entries found</span>`;
+        return;
+      }
+      list.forEach(item => {
+        const span = document.createElement('span');
+        span.className = `badge ${colorClass}`;
+        span.textContent = item || '(empty)';
+        container.appendChild(span);
+      });
+    }
+
+    // Helper: Recursive HTML builder for trees
+    function buildTreeHtml(nodeName, treeNode) {
+      const childrenKeys = Object.keys(treeNode);
+      if (childrenKeys.length === 0) {
+        return `<div class="tree-node">
+                  <span class="node-badge leaf-node">${nodeName}</span>
+                </div>`;
+      }
+
+      let childrenHtml = '';
+      for (const childKey of childrenKeys) {
+        childrenHtml += buildTreeHtml(childKey, treeNode[childKey]);
+      }
+
+      return `<div class="tree-node">
+                <span class="node-badge parent-node">${nodeName}</span>
+                <div class="tree-children">
+                  ${childrenHtml}
+                </div>
+              </div>`;
+    }
+
+    // Helper: Render card list for hierarchies
+    function renderHierarchies(hierarchies) {
+      const container = document.getElementById('hierarchy-results');
+      container.innerHTML = '';
+
+      if (!hierarchies || hierarchies.length === 0) {
+        container.innerHTML = `<p class="no-entries-text" style="grid-column: 1/-1; text-align: center;">No valid hierarchy groups found in the graph.</p>`;
+        return;
+      }
+
+      hierarchies.forEach(h => {
+        const card = document.createElement('div');
+        
+        if (h.has_cycle) {
+          card.className = 'hierarchy-card cycle-type';
+          card.innerHTML = `
+            <div class="hierarchy-card-header">
+              <span class="hierarchy-card-title">Root Node: ${h.root}</span>
+              <span class="hierarchy-card-meta">Cycle</span>
+            </div>
+            <div class="cycle-card-body">
+              <span class="cycle-icon">🔄</span>
+              <strong>Infinite Loop / Cycle</strong>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">A loop was detected starting from root "${h.root}"</p>
+            </div>
+          `;
+        } else {
+          card.className = 'hierarchy-card tree-type';
+          
+          // Build nested structure visual
+          const treeRootKey = Object.keys(h.tree)[0];
+          let treeContentHtml = '';
+          if (treeRootKey) {
+            treeContentHtml = buildTreeHtml(treeRootKey, h.tree[treeRootKey]);
+          } else {
+            treeContentHtml = `<span class="node-badge leaf-node">${h.root}</span>`;
+          }
+
+          card.innerHTML = `
+            <div class="hierarchy-card-header">
+              <span class="hierarchy-card-title">Root Node: ${h.root}</span>
+              <span class="hierarchy-card-meta">Tree (Depth ${h.depth})</span>
+            </div>
+            <div class="tree-container">
+              ${treeContentHtml}
+            </div>
+          `;
+        }
+        
+        container.appendChild(card);
+      });
+    }
+
+    // Toggle Raw JSON
+    document.getElementById('toggle-raw-json').addEventListener('click', (e) => {
+      const container = document.getElementById('raw-json-container');
+      const isHidden = container.classList.contains('hidden');
+      if (isHidden) {
+        container.classList.remove('hidden');
+        e.target.textContent = 'Hide Raw API Response';
+      } else {
+        container.classList.add('hidden');
+        e.target.textContent = 'Show Raw API Response';
+      }
+    });
+  </script>
+</body>
+</html>
