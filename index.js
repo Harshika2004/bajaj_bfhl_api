@@ -18,6 +18,7 @@ const IDENTITY = {
 
 // Tree hierarchy endpoint
 app.post('/bfhl', (req, res) => {
+  return res.status(500).json({ error: "Internal Server Error" });
   try {
     const { data } = req.body;
     if (!Array.isArray(data)) {
